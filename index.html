@@ -1,0 +1,1315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows 11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────── */
+:root {
+  --bg: #f3f3f3;
+  --surface: rgba(255,255,255,0.72);
+  --surface-solid: #fafafa;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.14);
+  --text: #1c1c1c;
+  --text-dim: #616161;
+  --text-hint: #9e9e9e;
+  --accent: #0067c0;
+  --accent-light: #cce4f7;
+  --accent-hover: #005ba4;
+  --taskbar-bg: rgba(235,235,235,0.88);
+  --win-bg: rgba(243,243,243,0.82);
+  --win-title: rgba(255,255,255,0.6);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.08);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --taskbar-h: 48px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: var(--font);
+  width:100vw; height:100vh;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  user-select:none;
+  font-size:13px;
+}
+
+/* ─── WALLPAPER ────────────────────────────────── */
+#wallpaper {
+  position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 120% 80% at 40% 60%, #0078d4 0%, #1a6bb5 30%, #0d47a1 60%, #0a3a8a 100%);
+  overflow:hidden;
+}
+#wallpaper::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 20% 80%, rgba(0,180,255,0.45) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 80% 20%, rgba(100,200,255,0.3) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 40% at 50% 50%, rgba(0,100,200,0.2) 0%, transparent 60%);
+}
+/* Windows 11 bloom effect */
+#wallpaper::after {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 40% 50% at 35% 70%, rgba(255,255,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 30% at 60% 40%, rgba(150,220,255,0.15) 0%, transparent 55%);
+}
+
+/* ─── DESKTOP ──────────────────────────────────── */
+#desktop {
+  position:fixed; inset:0 0 var(--taskbar-h) 0;
+  z-index:1;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  gap:4px;
+}
+.desktop-icon {
+  width:80px;
+  display:flex; flex-direction:column; align-items:center;
+  gap:5px; padding:8px 6px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:background .12s;
+}
+.desktop-icon:hover { background:rgba(255,255,255,0.22); }
+.desktop-icon:active { background:rgba(255,255,255,0.35); }
+.desktop-icon .icon-wrap {
+  width:40px; height:40px;
+  border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+}
+.desktop-icon span {
+  font-size:11.5px; text-align:center; line-height:1.35;
+  color:#fff; font-weight:400;
+  text-shadow:0 1px 4px rgba(0,0,0,0.6);
+}
+
+/* ─── WINDOWS ──────────────────────────────────── */
+.win {
+  position:fixed;
+  min-width:300px; min-height:200px;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--border);
+  background:var(--win-bg);
+  backdrop-filter:blur(40px) saturate(180%);
+  -webkit-backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:var(--shadow);
+  z-index:100;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  animation:winOpen .18s cubic-bezier(.25,.8,.25,1);
+}
+@keyframes winOpen {
+  from { opacity:0; transform:scale(0.92) translateY(12px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.win.focused {
+  z-index:200;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.22), 0 1px 2px rgba(0,0,0,0.1);
+}
+.win.minimized { display:none; }
+
+/* Win11 titlebar */
+.win-title {
+  display:flex; align-items:center;
+  padding:0 0 0 14px;
+  cursor:move;
+  background:var(--win-title);
+  backdrop-filter:blur(24px);
+  height:32px;
+  flex-shrink:0;
+  border-bottom:1px solid var(--border);
+  gap:8px;
+}
+.win-title-icon { width:16px; height:16px; flex-shrink:0; display:flex; align-items:center; }
+.win-title-text {
+  font-size:12px; font-weight:400; color:var(--text);
+  flex:1;
+}
+.win-controls { display:flex; margin-left:auto; }
+.win-btn {
+  width:46px; height:32px;
+  border:none; background:transparent; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .1s;
+  flex-shrink:0;
+}
+.win-btn:hover { background:rgba(0,0,0,0.07); }
+.win-btn.close:hover { background:#c42b1c; }
+.win-btn.close:hover svg { stroke:#fff; }
+.win-btn svg { width:10px; height:10px; stroke:var(--text); stroke-width:1.5; fill:none; }
+.win-body { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+.win-resize {
+  position:absolute; right:0; bottom:0;
+  width:16px; height:16px; cursor:se-resize;
+}
+
+/* ─── TASKBAR ──────────────────────────────────── */
+#taskbar {
+  position:fixed; bottom:0; left:0; right:0;
+  height:var(--taskbar-h);
+  display:flex; align-items:center;
+  background:var(--taskbar-bg);
+  backdrop-filter:blur(30px) saturate(200%);
+  -webkit-backdrop-filter:blur(30px) saturate(200%);
+  border-top:1px solid var(--border);
+  z-index:1000;
+}
+#taskbar-center {
+  position:absolute; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:2px;
+}
+#taskbar-right {
+  margin-left:auto;
+  display:flex; align-items:center; gap:2px;
+  padding-right:12px;
+}
+#taskbar-left { padding-left:8px; display:flex; align-items:center; }
+
+/* Start button */
+#start-btn {
+  width:40px; height:40px; border-radius:6px;
+  border:none; background:transparent;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background .1s;
+}
+#start-btn:hover { background:rgba(0,0,0,0.07); }
+#start-btn:active { background:rgba(0,0,0,0.12); }
+#start-btn svg { width:22px; height:22px; }
+
+/* Taskbar app buttons */
+.tb-app-btn {
+  width:44px; height:44px; border-radius:6px;
+  border:none; background:transparent;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background .1s; position:relative;
+}
+.tb-app-btn:hover { background:rgba(0,0,0,0.07); }
+.tb-app-btn.active { background:rgba(0,0,0,0.07); }
+.tb-app-btn.active::after {
+  content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%);
+  width:16px; height:3px; border-radius:2px; background:var(--accent);
+}
+.tb-app-btn .icon-wrap { width:26px; height:26px; border-radius:3px; display:flex; align-items:center; justify-content:center; }
+
+/* Clock */
+#clock-widget {
+  padding:0 12px; font-size:11.5px; color:var(--text);
+  text-align:right; line-height:1.5; cursor:default;
+}
+#clock-widget .time { font-weight:400; font-size:13px; }
+#clock-widget .date { color:var(--text-dim); }
+
+/* System tray */
+.tray-btn {
+  height:40px; padding:0 6px; border-radius:6px;
+  border:none; background:transparent; cursor:pointer;
+  display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text);
+  transition:background .1s;
+}
+.tray-btn:hover { background:rgba(0,0,0,0.07); }
+
+/* ─── SEARCH BAR ───────────────────────────────── */
+#search-bar {
+  width:300px; height:38px; border-radius:6px;
+  background:rgba(255,255,255,0.75);
+  border:1px solid var(--border-strong);
+  display:flex; align-items:center; gap:8px;
+  padding:0 12px; cursor:text;
+  transition:box-shadow .15s;
+}
+#search-bar:hover { box-shadow:0 0 0 1px var(--border-strong); }
+#search-bar svg { width:14px; height:14px; stroke:var(--text-hint); flex-shrink:0; }
+#search-input {
+  flex:1; border:none; outline:none; background:transparent;
+  font-family:var(--font); font-size:12.5px; color:var(--text);
+}
+#search-input::placeholder { color:var(--text-hint); }
+
+/* ─── START MENU ───────────────────────────────── */
+#start-menu {
+  position:fixed; bottom:calc(var(--taskbar-h) + 8px);
+  left:50%; transform:translateX(-50%);
+  width:640px;
+  background:rgba(243,243,243,0.88);
+  backdrop-filter:blur(50px) saturate(180%);
+  -webkit-backdrop-filter:blur(50px) saturate(180%);
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.25), 0 2px 4px rgba(0,0,0,0.08);
+  z-index:2000; padding:20px 24px;
+  display:none; flex-direction:column; gap:18px;
+  animation:menuOpen .18s cubic-bezier(.25,.8,.25,1);
+}
+@keyframes menuOpen { from { opacity:0; transform:translateX(-50%) translateY(12px) scale(.97); } to { opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+#start-menu.visible { display:flex; }
+
+.menu-search-wrap {
+  background:rgba(255,255,255,0.65);
+  border:1px solid var(--border-strong);
+  border-radius:6px; display:flex; align-items:center; gap:8px; padding:0 14px; height:38px;
+}
+.menu-search-wrap svg { width:14px; height:14px; stroke:var(--text-hint); flex-shrink:0; }
+.menu-search {
+  flex:1; border:none; outline:none; background:transparent;
+  font-family:var(--font); font-size:13px; color:var(--text);
+}
+.menu-search::placeholder { color:var(--text-hint); }
+
+.menu-section-label {
+  font-size:11.5px; font-weight:600; color:var(--text-dim);
+  text-transform:none; letter-spacing:0; margin-bottom:8px;
+}
+.menu-pinned { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; }
+.menu-app-btn {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:10px 4px; border-radius:6px; cursor:pointer;
+  background:transparent; border:none;
+  transition:background .12s; color:var(--text);
+  font-family:var(--font); font-size:11.5px;
+}
+.menu-app-btn:hover { background:rgba(0,0,0,0.06); }
+.menu-app-btn .icon-wrap { width:36px; height:36px; border-radius:4px; display:flex; align-items:center; justify-content:center; }
+
+.menu-footer {
+  display:flex; justify-content:space-between; align-items:center;
+  border-top:1px solid var(--border); padding-top:14px;
+}
+.menu-user { display:flex; align-items:center; gap:10px; }
+.user-avatar {
+  width:32px; height:32px; border-radius:50%;
+  background:var(--accent); display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:13px; font-weight:600;
+}
+.menu-power-btn {
+  width:36px; height:36px; border-radius:6px;
+  border:none; background:transparent; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .1s;
+}
+.menu-power-btn:hover { background:rgba(0,0,0,0.07); }
+.menu-power-btn svg { width:18px; height:18px; stroke:var(--text-dim); fill:none; }
+
+/* ─── NOTIFICATIONS ────────────────────────────── */
+#notif-container { position:fixed; bottom:calc(var(--taskbar-h)+8px); right:8px; z-index:9998; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.notif {
+  background:rgba(243,243,243,0.9);
+  backdrop-filter:blur(32px);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px 14px;
+  width:340px;
+  box-shadow:var(--shadow-sm);
+  animation:notifIn .22s cubic-bezier(.25,.8,.25,1);
+  display:flex; align-items:flex-start; gap:12px;
+  transition:opacity .3s, transform .3s;
+}
+@keyframes notifIn { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+.notif-icon-wrap {
+  width:34px; height:34px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.notif-body .notif-title { font-size:12.5px; font-weight:600; margin-bottom:2px; }
+.notif-body .notif-msg { font-size:12px; color:var(--text-dim); }
+
+/* ─── CONTEXT MENU ─────────────────────────────── */
+#ctx-menu {
+  position:fixed;
+  background:rgba(243,243,243,0.92);
+  backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:8px; padding:4px 0;
+  z-index:9999; min-width:200px; display:none;
+  box-shadow:var(--shadow);
+  animation:ctxOpen .12s ease;
+}
+@keyframes ctxOpen { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+#ctx-menu.visible { display:block; }
+.ctx-item {
+  padding:7px 14px; font-size:13px; cursor:pointer;
+  transition:background .1s; display:flex; align-items:center; gap:10px;
+  color:var(--text); border-radius:0;
+}
+.ctx-item:hover { background:rgba(0,120,212,0.1); color:var(--accent); }
+.ctx-sep { height:1px; background:var(--border); margin:3px 6px; }
+.ctx-item svg { width:14px; height:14px; stroke:currentColor; fill:none; flex-shrink:0; }
+
+/* ─── SCROLLBAR ────────────────────────────────── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.2); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(0,0,0,0.35); }
+
+/* ─── TOOLBAR BUTTONS (shared) ─────────────────── */
+.toolbar-btn {
+  background:transparent; border:1px solid transparent;
+  color:var(--text); border-radius:5px; padding:5px 10px;
+  font-size:12px; cursor:pointer; font-family:var(--font);
+  transition:background .12s; display:flex; align-items:center; gap:5px;
+}
+.toolbar-btn:hover { background:rgba(0,0,0,0.07); border-color:var(--border); }
+
+/* ─── NOTEPAD ──────────────────────────────────── */
+.notepad-toolbar {
+  display:flex; gap:0; padding:4px 8px;
+  border-bottom:1px solid var(--border);
+  align-items:center; background:rgba(255,255,255,0.5);
+}
+.notepad-menu-btn {
+  padding:5px 10px; border-radius:4px; font-size:12.5px;
+  background:transparent; border:none; cursor:pointer; color:var(--text);
+  font-family:var(--font); transition:background .1s;
+}
+.notepad-menu-btn:hover { background:rgba(0,0,0,0.07); }
+#np-ta {
+  flex:1; width:100%; border:none; outline:none; resize:none;
+  background:transparent; color:var(--text);
+  font-family:'Cascadia Code', 'Consolas', monospace;
+  font-size:13.5px; padding:14px 16px; line-height:1.7;
+}
+.np-statusbar {
+  padding:3px 14px; font-size:11px; color:var(--text-hint);
+  border-top:1px solid var(--border); display:flex; gap:20px;
+  background:rgba(255,255,255,0.4);
+}
+
+/* ─── CALCULATOR ───────────────────────────────── */
+.calc-display {
+  background:transparent; padding:20px 20px 10px;
+  text-align:right;
+}
+.calc-expr { font-size:14px; color:var(--text-dim); min-height:22px; }
+.calc-val { font-size:48px; font-weight:300; color:var(--text); line-height:1; }
+.calc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border-top:1px solid var(--border); }
+.calc-btn {
+  border:none; padding:0; height:64px;
+  font-size:16px; font-family:var(--font); font-weight:400;
+  cursor:pointer; transition:background .08s;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,0.55);
+  color:var(--text);
+}
+.calc-btn:hover { background:rgba(255,255,255,0.9); }
+.calc-btn:active { background:rgba(0,0,0,0.06); }
+.calc-btn.op { background:rgba(0,103,192,0.08); color:var(--accent); font-weight:600; }
+.calc-btn.op:hover { background:rgba(0,103,192,0.15); }
+.calc-btn.eq { background:var(--accent); color:#fff; }
+.calc-btn.eq:hover { background:var(--accent-hover); }
+.calc-btn.fn { background:rgba(0,0,0,0.04); color:var(--text-dim); font-size:14px; }
+.calc-btn.fn:hover { background:rgba(0,0,0,0.09); }
+.calc-btn.span2 { grid-column:span 2; }
+
+/* ─── CLOCK ────────────────────────────────────── */
+#clock-app {
+  padding:28px; display:flex; flex-direction:column; align-items:center; gap:16px;
+}
+.analog-clock svg { width:180px; height:180px; }
+.digital-clock-app { font-size:48px; font-weight:300; letter-spacing:2px; color:var(--text); }
+.clock-date-app { font-size:13px; color:var(--text-dim); }
+
+/* ─── FILES ────────────────────────────────────── */
+.files-sidebar {
+  width:180px; flex-shrink:0; border-right:1px solid var(--border);
+  padding:8px 6px; display:flex; flex-direction:column; gap:1px;
+  background:rgba(255,255,255,0.3);
+  overflow-y:auto;
+}
+.sidebar-section-label {
+  font-size:11px; font-weight:600; color:var(--text-hint);
+  padding:8px 10px 4px; text-transform:uppercase; letter-spacing:0.5px;
+}
+.sidebar-item {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 10px; border-radius:5px; cursor:pointer;
+  font-size:12.5px; color:var(--text-dim); transition:all .12s;
+}
+.sidebar-item:hover { background:rgba(0,0,0,0.06); color:var(--text); }
+.sidebar-item.active { background:rgba(0,103,192,0.1); color:var(--accent); }
+.sidebar-item svg { width:14px; height:14px; stroke:currentColor; fill:none; flex-shrink:0; }
+.files-main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.files-toolbar {
+  display:flex; align-items:center; gap:2px; padding:6px 10px;
+  border-bottom:1px solid var(--border); background:rgba(255,255,255,0.4);
+}
+.files-path-bar {
+  display:flex; align-items:center; gap:4px; padding:5px 10px;
+  background:rgba(255,255,255,0.5); border-bottom:1px solid var(--border);
+  font-size:12px; color:var(--text-dim);
+}
+.files-grid { flex:1; overflow-y:auto; padding:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:6px; align-content:start; }
+.file-item {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:8px 4px; border-radius:5px; cursor:pointer; transition:background .12s;
+}
+.file-item:hover { background:rgba(0,103,192,0.08); }
+.file-item span { font-size:11px; text-align:center; color:var(--text); line-height:1.3; }
+.file-statusbar { padding:4px 14px; font-size:11px; color:var(--text-hint); border-top:1px solid var(--border); background:rgba(255,255,255,0.4); }
+
+/* ─── TERMINAL ─────────────────────────────────── */
+.terminal-wrap {
+  display:flex; flex-direction:column; height:100%;
+  background:rgba(12,12,12,0.97); color:#cccccc;
+  font-family:'Cascadia Code','Consolas',monospace; font-size:13px;
+}
+.terminal-titlebar {
+  display:flex; align-items:center; gap:8px; padding:6px 14px;
+  background:rgba(30,30,30,0.98); border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.terminal-tab {
+  padding:4px 14px; border-radius:4px; font-size:12px; color:#ccc;
+  background:rgba(255,255,255,0.08);
+}
+#terminal-output {
+  flex:1; overflow-y:auto; padding:10px 14px;
+  line-height:1.8;
+}
+#terminal-output .err { color:#f48771; }
+#terminal-output .sys { color:#9cdcfe; }
+#terminal-output pre { font-family:inherit; font-size:12px; color:#4ec9b0; }
+#terminal-input-line {
+  display:flex; align-items:center; gap:8px; padding:8px 14px;
+  border-top:1px solid rgba(255,255,255,0.07);
+}
+.prompt-text { color:#4ec9b0; font-size:13px; white-space:nowrap; }
+#terminal-input {
+  flex:1; background:transparent; border:none; outline:none;
+  color:#d4d4d4; font-family:inherit; font-size:13px; caret-color:#fff;
+}
+
+/* ─── SETTINGS ─────────────────────────────────── */
+.settings-sidebar {
+  width:200px; flex-shrink:0; border-right:1px solid var(--border);
+  padding:10px 8px; background:rgba(255,255,255,0.35); overflow-y:auto;
+}
+.settings-main { flex:1; padding:20px; overflow-y:auto; }
+.settings-section { margin-bottom:24px; }
+.settings-section-title {
+  font-size:11px; font-weight:600; color:var(--text-hint);
+  text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;
+}
+.settings-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 14px; background:rgba(255,255,255,0.55);
+  border-radius:6px; margin-bottom:2px; font-size:13px;
+  border:1px solid var(--border);
+}
+.toggle {
+  width:40px; height:22px; border-radius:11px;
+  background:rgba(0,0,0,0.18); cursor:pointer; position:relative;
+  transition:background .2s; border:none; flex-shrink:0;
+}
+.toggle.on { background:var(--accent); }
+.toggle::after {
+  content:''; position:absolute; top:3px; left:3px;
+  width:16px; height:16px; border-radius:50%; background:#fff;
+  transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+}
+.toggle.on::after { transform:translateX(18px); }
+.settings-header {
+  display:flex; align-items:center; gap:14px; margin-bottom:20px;
+}
+.settings-header-icon {
+  width:60px; height:60px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ─── BROWSER ──────────────────────────────────── */
+.browser-toolbar {
+  display:flex; align-items:center; gap:4px; padding:6px 10px;
+  border-bottom:1px solid var(--border); background:rgba(255,255,255,0.5);
+}
+.browser-url-bar {
+  flex:1; height:32px; background:rgba(255,255,255,0.7);
+  border:1px solid var(--border-strong); border-radius:5px;
+  display:flex; align-items:center; gap:6px; padding:0 10px; cursor:text;
+}
+.browser-url-bar svg { width:12px; height:12px; stroke:var(--text-hint); flex-shrink:0; }
+#b-url {
+  flex:1; border:none; outline:none; background:transparent;
+  font-family:var(--font); font-size:12.5px; color:var(--text);
+}
+.browser-tabs {
+  display:flex; gap:0; overflow-x:auto; border-bottom:1px solid var(--border);
+  background:rgba(243,243,243,0.7);
+}
+.browser-tab {
+  display:flex; align-items:center; gap:6px; padding:7px 16px;
+  font-size:12px; cursor:pointer; color:var(--text-dim); border-right:1px solid var(--border);
+  white-space:nowrap; min-width:120px; max-width:180px;
+  background:transparent; border:none; border-right:1px solid var(--border); border-bottom:2px solid transparent;
+  transition:background .12s;
+}
+.browser-tab.active { color:var(--text); border-bottom-color:var(--accent); background:rgba(255,255,255,0.6); }
+.browser-tab:hover:not(.active) { background:rgba(0,0,0,0.05); }
+
+/* ─── PHOTOS ───────────────────────────────────── */
+.photo-toolbar {
+  display:flex; align-items:center; gap:4px; padding:6px 10px;
+  border-bottom:1px solid var(--border); background:rgba(255,255,255,0.5);
+}
+.photo-main {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.04); overflow:hidden;
+}
+.photo-main img { max-width:100%; max-height:100%; object-fit:contain; }
+.photo-filmstrip {
+  display:flex; gap:4px; padding:8px 10px;
+  border-top:1px solid var(--border);
+  overflow-x:auto; background:rgba(255,255,255,0.4);
+}
+.filmstrip-thumb {
+  width:56px; height:42px; flex-shrink:0; border-radius:4px;
+  object-fit:cover; cursor:pointer; border:2px solid transparent;
+  transition:border-color .12s; opacity:0.7;
+}
+.filmstrip-thumb.active { border-color:var(--accent); opacity:1; }
+.filmstrip-thumb:hover { opacity:1; }
+</style>
+</head>
+<body>
+<div id="wallpaper"></div>
+<div id="desktop"></div>
+<div id="notif-container"></div>
+<div id="ctx-menu"></div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+  <div id="taskbar-left">
+    <button id="start-btn" onclick="toggleStartMenu()" title="Start">
+      <!-- Windows logo -->
+      <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="9" height="9" rx="1.5" fill="#0067c0"/>
+        <rect x="12" y="1" width="9" height="9" rx="1.5" fill="#0067c0" opacity=".82"/>
+        <rect x="1" y="12" width="9" height="9" rx="1.5" fill="#0067c0" opacity=".82"/>
+        <rect x="12" y="12" width="9" height="9" rx="1.5" fill="#0067c0" opacity=".65"/>
+      </svg>
+    </button>
+  </div>
+  <div id="taskbar-center">
+    <div id="search-bar" onclick="document.getElementById('search-input').focus()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" type="text" placeholder="Search" onkeydown="if(event.key==='Enter'){searchApps(this.value)}" autocomplete="off">
+    </div>
+    <div id="taskbar-apps" style="display:flex;align-items:center;gap:2px;margin-left:6px"></div>
+  </div>
+  <div id="taskbar-right">
+    <button class="tray-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/></svg>
+    </button>
+    <button class="tray-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <button class="tray-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="15" height="13" rx="2"/><path d="M16 10l4-2v8l-4-2"/></svg>
+    </button>
+    <div id="clock-widget">
+      <div class="time" id="tb-time">--:--</div>
+      <div class="date" id="tb-date">---</div>
+    </div>
+  </div>
+</div>
+
+<!-- START MENU -->
+<div id="start-menu">
+  <div class="menu-search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="menu-search" type="text" placeholder="Search for apps, settings, and documents" oninput="filterMenu(this.value)">
+  </div>
+  <div>
+    <div class="menu-section-label">Pinned</div>
+    <div class="menu-pinned" id="menu-apps-grid"></div>
+  </div>
+  <div class="menu-footer">
+    <div class="menu-user">
+      <div class="user-avatar">U</div>
+      <span style="font-size:13px">User</span>
+    </div>
+    <button class="menu-power-btn" onclick="shutdownWin()" title="Power">
+      <svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 3v9"/><path d="M6.3 6.3A9 9 0 1 0 17.7 6.3"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── ICONS (inline SVG) ──────────────────────────
+const SVG = {
+  notepad: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#0078d4"/><line x1="7" y1="8" x2="17" y2="8" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="7" y1="12" x2="17" y2="12" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="7" y1="16" x2="13" y2="16" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  calc: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#737373"/><rect x="6" y="5" width="12" height="5" rx="1" fill="white" opacity=".9"/><rect x="6" y="13" width="4" height="3" rx="1" fill="white" opacity=".7"/><rect x="10" y="13" width="4" height="3" rx="1" fill="white" opacity=".7"/><rect x="14" y="13" width="4" height="6" rx="1" fill="#0078d4"/><rect x="6" y="18" width="4" height="3" rx="1" fill="white" opacity=".7"/><rect x="10" y="18" width="4" height="3" rx="1" fill="white" opacity=".7"/></svg>`,
+  clock: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#0067c0"/><polyline points="12 6 12 12 16 14" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  files: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z" fill="#ffb900"/></svg>`,
+  terminal: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="18" rx="2" fill="#1c1c1c"/><polyline points="6 9 10 13 6 17" stroke="#4ec9b0" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="17" x2="18" y2="17" stroke="#4ec9b0" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  settings: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="4" fill="#666"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.5"/><path d="M12 5v2M12 17v2M5 12H7M17 12h2M7.05 7.05l1.41 1.41M15.54 15.54l1.41 1.41M7.05 16.95l1.41-1.41M15.54 8.46l1.41-1.41" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  browser: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#0078d4"/><path d="M12 2C12 2 8 6 8 12s4 10 4 10" stroke="white" stroke-width="1.3"/><path d="M12 2c0 0 4 4 4 10s-4 10-4 10" stroke="white" stroke-width="1.3"/><path d="M2 12h20" stroke="white" stroke-width="1.3"/><path d="M3 7h18M3 17h18" stroke="white" stroke-width="1" opacity=".7"/></svg>`,
+  photos: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="3" fill="#0078d4"/><circle cx="8" cy="8" r="2" fill="white" opacity=".9"/><path d="M2 16l5-5 4 4 3-3 5 5" fill="none" stroke="white" stroke-width="1.5"/></svg>`,
+};
+
+const ICON_BG = {
+  notepad: '#dce9f9', calc: '#e8e8e8', clock: '#dce9f9', files: '#fff3cc',
+  terminal: '#1c1c1c', settings: '#e8e8e8', browser: '#dce9f9', photos: '#dce9f9',
+};
+
+const APPS = {
+  notepad:  { name:'Notepad',    render:renderNotepad  },
+  calc:     { name:'Calculator', render:renderCalc     },
+  clock:    { name:'Clock',      render:renderClock    },
+  files:    { name:'File Explorer', render:renderFiles },
+  terminal: { name:'Terminal',   render:renderTerminal },
+  settings: { name:'Settings',  render:renderSettings },
+  browser:  { name:'Edge',      render:renderBrowser  },
+  photos:   { name:'Photos',    render:renderPhotos   },
+};
+
+let winCount = 0;
+const openWindows = {};
+const taskbarItems = {};
+
+// ── DESKTOP ICONS ──────────────────────────────
+const desktopEl = document.getElementById('desktop');
+Object.entries(APPS).forEach(([id, app]) => {
+  const ic = document.createElement('div');
+  ic.className = 'desktop-icon';
+  ic.innerHTML = `<div class="icon-wrap" style="background:${ICON_BG[id]||'#e0e0e0'}">${SVG[id]||''}</div><span>${app.name}</span>`;
+  ic.ondblclick = () => openApp(id);
+  desktopEl.appendChild(ic);
+});
+
+// ── START MENU ─────────────────────────────────
+const menuGrid = document.getElementById('menu-apps-grid');
+Object.entries(APPS).forEach(([id, app]) => {
+  const btn = document.createElement('button');
+  btn.className = 'menu-app-btn';
+  btn.dataset.name = app.name.toLowerCase();
+  btn.innerHTML = `<div class="icon-wrap" style="background:${ICON_BG[id]}">${SVG[id]||''}</div><span>${app.name}</span>`;
+  btn.onclick = () => { openApp(id); closeStartMenu(); };
+  menuGrid.appendChild(btn);
+});
+
+function toggleStartMenu() { document.getElementById('start-menu').classList.toggle('visible'); }
+function closeStartMenu()  { document.getElementById('start-menu').classList.remove('visible'); }
+function filterMenu(q) {
+  menuGrid.querySelectorAll('.menu-app-btn').forEach(b => {
+    b.style.display = b.dataset.name.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+function searchApps(q) {
+  const match = Object.entries(APPS).find(([id, a]) => a.name.toLowerCase().includes(q.toLowerCase()));
+  if(match) { openApp(match[0]); document.getElementById('search-input').value=''; }
+}
+
+// ── WINDOW MANAGER ─────────────────────────────
+function openApp(id) {
+  if (openWindows[id]) { focusWin(openWindows[id]); unminimize(openWindows[id]); return; }
+  const app = APPS[id];
+  const wid = ++winCount;
+  const win = document.createElement('div');
+  win.className = 'win focused';
+  win.dataset.id = wid; win.dataset.app = id;
+  const sz = {
+    calc:{w:320,h:500}, clock:{w:300,h:360}, settings:{w:650,h:460},
+    files:{w:700,h:420}, terminal:{w:600,h:380}, browser:{w:700,h:460},
+    photos:{w:680,h:480}
+  }[id] || {w:540,h:380};
+  const l = 80+Math.random()*140|0, t = 40+Math.random()*80|0;
+  win.style.cssText = `left:${l}px;top:${t}px;width:${sz.w}px;height:${sz.h}px`;
+
+  const titleIcon = `<div class="win-title-icon">${(SVG[id]||'').replace('width="24" height="24"','width="14" height="14"')}</div>`;
+
+  win.innerHTML = `
+    <div class="win-title" id="wtitle-${wid}">
+      ${titleIcon}
+      <div class="win-title-text">${app.name}</div>
+      <div class="win-controls">
+        <button class="win-btn minimize" onclick="minimizeWin('${id}')">
+          <svg viewBox="0 0 10 1"><line x1="0" y1=".5" x2="10" y2=".5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="win-btn maximize" onclick="toggleMaxWin('${id}')">
+          <svg viewBox="0 0 10 10"><rect x=".75" y=".75" width="8.5" height="8.5" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="win-btn close" onclick="closeWin('${id}')">
+          <svg viewBox="0 0 10 10"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="win-body" id="wbody-${wid}"></div>
+    <div class="win-resize"></div>`;
+  document.body.appendChild(win);
+  openWindows[id] = win;
+  APPS[id].render(document.getElementById(`wbody-${wid}`));
+  addTaskbarBtn(id, app);
+  makeDraggable(win, document.getElementById(`wtitle-${wid}`));
+  makeResizable(win, win.querySelector('.win-resize'));
+  win.addEventListener('mousedown', () => focusWin(win));
+  focusWin(win);
+}
+
+function focusWin(win) {
+  document.querySelectorAll('.win').forEach(w => w.classList.remove('focused'));
+  win.classList.add('focused');
+  document.querySelectorAll('#taskbar-apps .tb-app-btn').forEach(b => b.classList.remove('active'));
+  const id = win.dataset.app;
+  if (taskbarItems[id]) taskbarItems[id].classList.add('active');
+}
+function closeWin(id) {
+  const win = openWindows[id]; if (!win) return;
+  win.style.opacity='0'; win.style.transform='scale(0.95)'; win.style.transition='all .12s';
+  setTimeout(() => win.remove(), 110);
+  delete openWindows[id];
+  if (taskbarItems[id]) { taskbarItems[id].remove(); delete taskbarItems[id]; }
+}
+function minimizeWin(id)  { openWindows[id]?.classList.add('minimized'); taskbarItems[id]?.classList.remove('active'); }
+function unminimize(win)  { win.classList.remove('minimized'); focusWin(win); }
+function toggleMaxWin(id) {
+  const win = openWindows[id]; if (!win) return;
+  if (win.dataset.maxed) { win.style.cssText = win.dataset.prev; delete win.dataset.maxed; }
+  else { win.dataset.prev = win.style.cssText; win.dataset.maxed='1';
+    win.style.cssText='left:0;top:0;width:100vw;height:calc(100vh - var(--taskbar-h));border-radius:0'; }
+}
+function addTaskbarBtn(id, app) {
+  const container = document.getElementById('taskbar-apps');
+  if (taskbarItems[id]) return;
+  const btn = document.createElement('button');
+  btn.className = 'tb-app-btn active';
+  btn.title = app.name;
+  btn.innerHTML = `<div class="icon-wrap" style="background:${ICON_BG[id]}">${(SVG[id]||'').replace('width="24" height="24"','width="18" height="18"')}</div>`;
+  btn.onclick = () => {
+    const win = openWindows[id]; if(!win) return;
+    if (win.classList.contains('minimized')) unminimize(win);
+    else if (win.classList.contains('focused')) minimizeWin(id);
+    else focusWin(win);
+  };
+  container.appendChild(btn);
+  taskbarItems[id] = btn;
+}
+
+// ── DRAG & RESIZE ──────────────────────────────
+function makeDraggable(win, handle) {
+  let ox, oy;
+  handle.addEventListener('mousedown', e => {
+    if (e.target.closest('.win-btn')) return;
+    ox = e.clientX - win.offsetLeft; oy = e.clientY - win.offsetTop;
+    const move = e2 => {
+      let nx = e2.clientX-ox, ny = e2.clientY-oy;
+      nx = Math.max(0, Math.min(window.innerWidth-win.offsetWidth, nx));
+      ny = Math.max(0, Math.min(window.innerHeight-48-win.offsetHeight, ny));
+      win.style.left=nx+'px'; win.style.top=ny+'px';
+    };
+    const up = () => { removeEventListener('mousemove',move); removeEventListener('mouseup',up); };
+    addEventListener('mousemove',move); addEventListener('mouseup',up); e.preventDefault();
+  });
+}
+function makeResizable(win, handle) {
+  handle.addEventListener('mousedown', e => {
+    const sx=e.clientX, sy=e.clientY, sw=win.offsetWidth, sh=win.offsetHeight;
+    const move = e2 => { win.style.width=Math.max(300,sw+e2.clientX-sx)+'px'; win.style.height=Math.max(200,sh+e2.clientY-sy)+'px'; };
+    const up = () => { removeEventListener('mousemove',move); removeEventListener('mouseup',up); };
+    addEventListener('mousemove',move); addEventListener('mouseup',up); e.preventDefault();
+  });
+}
+
+// ══════════════════════════════════════════════
+// APPS
+// ══════════════════════════════════════════════
+
+// NOTEPAD
+function renderNotepad(body) {
+  body.style.cssText = 'display:flex;flex-direction:column;height:100%';
+  body.innerHTML = `
+    <div class="notepad-toolbar">
+      <button class="notepad-menu-btn" onclick="npNew()">File</button>
+      <button class="notepad-menu-btn" onclick="npCount()">Edit</button>
+      <button class="notepad-menu-btn">View</button>
+    </div>
+    <textarea id="np-ta" style="flex:1;width:100%;border:none;outline:none;resize:none;background:rgba(255,255,255,0.75);color:var(--text);font-family:'Cascadia Code','Consolas',monospace;font-size:13.5px;padding:14px 16px;line-height:1.75" placeholder="Start typing…">${localStorage.getItem('notepad_w11')||''}</textarea>
+    <div class="np-statusbar">
+      <span id="np-status">100%</span>
+      <span id="np-pos">Ln 1, Col 1</span>
+      <span id="np-words">0 words</span>
+      <span>UTF-8</span>
+      <span>Windows (CRLF)</span>
+    </div>`;
+  const ta = document.getElementById('np-ta');
+  ta.addEventListener('input', () => {
+    const w = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+    document.getElementById('np-words').textContent = w+' words';
+    localStorage.setItem('notepad_w11', ta.value);
+  });
+  function updatePos() {
+    const txt = ta.value.substr(0, ta.selectionStart);
+    const lines = txt.split('\n');
+    document.getElementById('np-pos').textContent = `Ln ${lines.length}, Col ${lines[lines.length-1].length+1}`;
+  }
+  ta.addEventListener('keyup', updatePos);
+  ta.addEventListener('click', updatePos);
+}
+function npNew() { if(confirm('New document?')) document.getElementById('np-ta').value = ''; }
+function npCount() {
+  const t = document.getElementById('np-ta').value.trim();
+  notify('Notepad', `${t?t.split(/\s+/).length:0} words · ${t.length} characters`, '#dce9f9', SVG.notepad);
+}
+
+// CALCULATOR
+function renderCalc(body) {
+  body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:10px 14px 4px;font-size:12px;color:var(--text-dim);font-weight:600">Standard</div>
+    <div class="calc-display">
+      <div class="calc-expr" id="calc-expr"></div>
+      <div class="calc-val" id="calc-val">0</div>
+    </div>
+    <div class="calc-grid" style="flex:1">
+      <button class="calc-btn fn" onclick="calcFn('%')">%</button>
+      <button class="calc-btn fn" onclick="calcFn('CE')">CE</button>
+      <button class="calc-btn fn" onclick="calcFn('C')">C</button>
+      <button class="calc-btn fn" onclick="calcFn('DEL')">⌫</button>
+      <button class="calc-btn fn" onclick="calcFn('1/x')">⅟x</button>
+      <button class="calc-btn fn" onclick="calcFn('x2')">x²</button>
+      <button class="calc-btn fn" onclick="calcFn('√')">√</button>
+      <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+      <button class="calc-btn num" onclick="calcNum('7')">7</button>
+      <button class="calc-btn num" onclick="calcNum('8')">8</button>
+      <button class="calc-btn num" onclick="calcNum('9')">9</button>
+      <button class="calc-btn op" onclick="calcOp('*')">×</button>
+      <button class="calc-btn num" onclick="calcNum('4')">4</button>
+      <button class="calc-btn num" onclick="calcNum('5')">5</button>
+      <button class="calc-btn num" onclick="calcNum('6')">6</button>
+      <button class="calc-btn op" onclick="calcOp('-')">−</button>
+      <button class="calc-btn num" onclick="calcNum('1')">1</button>
+      <button class="calc-btn num" onclick="calcNum('2')">2</button>
+      <button class="calc-btn num" onclick="calcNum('3')">3</button>
+      <button class="calc-btn op" onclick="calcOp('+')">+</button>
+      <button class="calc-btn fn" onclick="calcFn('+/-')">+/−</button>
+      <button class="calc-btn num" onclick="calcNum('0')">0</button>
+      <button class="calc-btn num" onclick="calcDot()">.</button>
+      <button class="calc-btn eq" onclick="calcEq()">=</button>
+    </div>
+  </div>`;
+}
+let calcState = { val:'0', expr:'', op:null, prev:0, waitNew:false };
+function calcNum(n) { if(calcState.waitNew){calcState.val=n;calcState.waitNew=false;} else calcState.val=calcState.val==='0'?n:calcState.val+n; updCalc(); }
+function calcDot() { if(!calcState.val.includes('.')) calcState.val+='.'; updCalc(); }
+function calcOp(op) { calcState.expr=calcState.val+' '+{'/':'÷','*':'×','-':'−','+':'+'}[op]; calcState.op=op; calcState.prev=parseFloat(calcState.val); calcState.waitNew=true; updCalc(); }
+function calcEq() {
+  if(!calcState.op) return;
+  const a=calcState.prev, b=parseFloat(calcState.val); let r;
+  if(calcState.op==='/')r=b===0?'Error':a/b; else r=Function(`return ${a}${calcState.op}${b}`)();
+  calcState.expr=''; calcState.val=r==='Error'?r:String(parseFloat(r.toFixed(10))); calcState.op=null; calcState.waitNew=true; updCalc();
+}
+function calcFn(f) {
+  if(f==='C'||f==='CE') calcState={val:'0',expr:'',op:null,prev:0,waitNew:false};
+  else if(f==='+/-') calcState.val=String(-parseFloat(calcState.val));
+  else if(f==='%') calcState.val=String(parseFloat(calcState.val)/100);
+  else if(f==='DEL') { if(!calcState.waitNew) calcState.val=calcState.val.length>1?calcState.val.slice(0,-1):'0'; }
+  else if(f==='√') calcState.val=String(Math.sqrt(parseFloat(calcState.val)));
+  else if(f==='x2') calcState.val=String(Math.pow(parseFloat(calcState.val),2));
+  else if(f==='1/x') calcState.val=parseFloat(calcState.val)===0?'Error':String(1/parseFloat(calcState.val));
+  updCalc();
+}
+function updCalc() {
+  const ve=document.getElementById('calc-val'), ee=document.getElementById('calc-expr');
+  if(ve) ve.textContent=calcState.val; if(ee) ee.textContent=calcState.expr;
+}
+
+// CLOCK
+function renderClock(body) {
+  body.innerHTML = `<div id="clock-app">
+    <div class="analog-clock">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="97" fill="rgba(255,255,255,0.85)" stroke="rgba(0,0,0,0.1)" stroke-width="1"/>
+        ${[...Array(60)].map((_,i)=>{
+          const a=(i*6-90)*Math.PI/180, big=i%5===0, r1=big?80:86, r2=big?92:90;
+          return `<line x1="${100+r1*Math.cos(a)}" y1="${100+r1*Math.sin(a)}" x2="${100+r2*Math.cos(a)}" y2="${100+r2*Math.sin(a)}" stroke="${big?'rgba(0,0,0,0.5)':'rgba(0,0,0,0.15)'}" stroke-width="${big?2:1}" stroke-linecap="round"/>`;
+        }).join('')}
+        ${[...Array(12)].map((_,i)=>{
+          const a=((i+1)*30-90)*Math.PI/180;
+          return `<text x="${100+70*Math.cos(a)}" y="${100+70*Math.sin(a)}" text-anchor="middle" dominant-baseline="central" fill="rgba(0,0,0,0.6)" font-size="10" font-family="Segoe UI,sans-serif">${i+1}</text>`;
+        }).join('')}
+        <line id="clk-h" x1="100" y1="100" x2="100" y2="56" stroke="#1c1c1c" stroke-width="4" stroke-linecap="round"/>
+        <line id="clk-m" x1="100" y1="100" x2="100" y2="38" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"/>
+        <line id="clk-s" x1="100" y1="112" x2="100" y2="28" stroke="#0067c0" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="100" cy="100" r="5" fill="#0067c0"/>
+        <circle cx="100" cy="100" r="2.5" fill="white"/>
+      </svg>
+    </div>
+    <div class="digital-clock-app" id="clk-digital"></div>
+    <div class="clock-date-app" id="clk-date"></div>
+  </div>`;
+  tickClock();
+}
+function tickClock() {
+  const now = new Date();
+  const h=now.getHours()%12, m=now.getMinutes(), s=now.getSeconds();
+  function hand(id, angle, len, tail) {
+    const e=document.getElementById(id); if(!e) return;
+    e.setAttribute('x1', tail?100-tail*Math.cos(angle):100);
+    e.setAttribute('y1', tail?100-tail*Math.sin(angle):100);
+    e.setAttribute('x2', 100+len*Math.cos(angle));
+    e.setAttribute('y2', 100+len*Math.sin(angle));
+  }
+  hand('clk-h', (h*30+m*0.5-90)*Math.PI/180, 44);
+  hand('clk-m', (m*6+s*0.1-90)*Math.PI/180, 62);
+  hand('clk-s', (s*6-90)*Math.PI/180, 72, 12);
+  const d=document.getElementById('clk-digital'); if(d) d.textContent=now.toLocaleTimeString();
+  const dd=document.getElementById('clk-date'); if(dd) dd.textContent=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  setTimeout(tickClock, 1000);
+}
+
+// FILES
+const FILE_DATA = {
+  Home:[
+    {n:'Desktop',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" fill="#0078d4"/><line x1="8" y1="21" x2="16" y2="21" stroke="#0078d4" stroke-width="2"/><line x1="12" y1="17" x2="12" y2="21" stroke="#0078d4" stroke-width="2"/></svg>`,folder:true},
+    {n:'Documents',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z" fill="#ffb900"/></svg>`,folder:true},
+    {n:'Downloads',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z" fill="#0078d4"/></svg>`,folder:true},
+    {n:'Pictures',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z" fill="#e040fb"/></svg>`,folder:true},
+    {n:'Music',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z" fill="#e91e63"/></svg>`,folder:true},
+    {n:'Videos',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z" fill="#e91e63"/></svg>`,folder:true},
+    {n:'readme.txt',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#fff" stroke="#e0e0e0"/><line x1="7" y1="8" x2="17" y2="8" stroke="#9e9e9e" stroke-width="1.5"/><line x1="7" y1="12" x2="17" y2="12" stroke="#9e9e9e" stroke-width="1.5"/><line x1="7" y1="16" x2="12" y2="16" stroke="#9e9e9e" stroke-width="1.5"/></svg>`},
+    {n:'notes.md',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#0078d4"/><text x="12" y="15" text-anchor="middle" fill="white" font-size="8" font-family="Consolas">MD</text></svg>`},
+    {n:'photo.jpg',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="18" rx="3" fill="#4caf50"/><circle cx="8" cy="9" r="2" fill="white" opacity=".8"/><polyline points="2 17 7 12 11 16 15 13 22 21" fill="none" stroke="white" stroke-width="1.3"/></svg>`},
+    {n:'script.js',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#f5c518"/><text x="12" y="15" text-anchor="middle" fill="#333" font-size="7" font-family="Consolas" font-weight="bold">JS</text></svg>`},
+    {n:'data.csv',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#217346"/><text x="12" y="15" text-anchor="middle" fill="white" font-size="7" font-family="Consolas" font-weight="bold">CSV</text></svg>`},
+    {n:'archive.zip',i:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="2" fill="#ff8c00"/><text x="12" y="15" text-anchor="middle" fill="white" font-size="7" font-family="Consolas" font-weight="bold">ZIP</text></svg>`},
+  ]
+};
+let currentPath = 'Home';
+function renderFiles(body) {
+  body.style.cssText = 'display:flex;flex-direction:row;height:100%';
+  body.innerHTML = `
+    <div class="files-sidebar">
+      <div class="sidebar-section-label">Quick access</div>
+      ${['Home','Desktop','Documents','Downloads','Pictures','Music','Videos'].map(p=>`
+        <div class="sidebar-item ${p===currentPath?'active':''}" onclick="navFiles('${p}',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z"/></svg>${p}
+        </div>`).join('')}
+      <div class="sidebar-section-label" style="margin-top:8px">This PC</div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Windows (C:)
+      </div>
+    </div>
+    <div class="files-main">
+      <div class="files-toolbar">
+        <button class="toolbar-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="toolbar-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="toolbar-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <div style="width:1px;height:20px;background:var(--border);margin:0 4px"></div>
+        <button class="toolbar-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          New
+        </button>
+        <button class="toolbar-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Delete
+        </button>
+        <button class="toolbar-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search
+        </button>
+      </div>
+      <div class="files-path-bar">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>This PC &rsaquo; <span id="files-path-txt">${currentPath}</span></span>
+      </div>
+      <div class="files-grid" id="files-grid"></div>
+      <div class="file-statusbar" id="files-statusbar">12 items</div>
+    </div>`;
+  renderFileGrid(currentPath);
+}
+function renderFileGrid(path) {
+  const grid=document.getElementById('files-grid'); if(!grid) return;
+  const files = FILE_DATA[path] || FILE_DATA['Home'];
+  grid.innerHTML = files.map(f=>`
+    <div class="file-item" ondblclick="notify('File Explorer','Opening ${f.n}…','#fff3cc',\`${SVG.files.replace(/`/g,"'")}\`)">
+      ${f.i}<span>${f.n}</span>
+    </div>`).join('');
+  const sb=document.getElementById('files-statusbar'); if(sb) sb.textContent=files.length+' items';
+}
+function navFiles(path, el) {
+  document.querySelectorAll('.files-sidebar .sidebar-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  currentPath=path;
+  const p=document.getElementById('files-path-txt'); if(p) p.textContent=path;
+  renderFileGrid(path);
+}
+
+// TERMINAL
+function renderTerminal(body) {
+  body.style.cssText = 'display:flex;flex-direction:column;height:100%';
+  body.innerHTML = `
+    <div class="terminal-wrap">
+      <div class="terminal-titlebar">
+        <div class="terminal-tab">Windows PowerShell</div>
+        <button style="margin-left:auto;background:none;border:none;color:#888;cursor:pointer;font-size:16px;padding:2px 8px;">+</button>
+      </div>
+      <div id="terminal-output">
+        <span class="sys">Windows PowerShell</span><br>
+        <span class="sys">Copyright (C) Microsoft Corporation. All rights reserved.</span><br><br>
+        <span style="color:#aaa">Type 'help' for available commands.</span><br><br>
+      </div>
+      <div id="terminal-input-line">
+        <span class="prompt-text">PS C:\\Users\\User&gt;&nbsp;</span>
+        <input id="terminal-input" type="text" autocomplete="off" spellcheck="false">
+      </div>
+    </div>`;
+  const inp = document.getElementById('terminal-input');
+  let hist=[], histIdx=-1;
+  inp.addEventListener('keydown', e => {
+    if(e.key==='Enter'){const v=inp.value.trim(); termRun(v); if(v){hist.unshift(v);histIdx=-1;} inp.value='';}
+    if(e.key==='ArrowUp'){if(histIdx<hist.length-1){histIdx++;inp.value=hist[histIdx];} e.preventDefault();}
+    if(e.key==='ArrowDown'){if(histIdx>0){histIdx--;inp.value=hist[histIdx];}else{histIdx=-1;inp.value='';}  e.preventDefault();}
+  });
+  inp.focus();
+}
+function termOut(html) {
+  const out=document.getElementById('terminal-output'); if(!out) return;
+  out.innerHTML += html+'<br>'; out.scrollTop=out.scrollHeight;
+}
+function termRun(cmd) {
+  if(!cmd) return;
+  termOut(`<span style="color:#9cdcfe">PS C:\\Users\\User&gt; ${cmd}</span>`);
+  const [c,...args]=cmd.split(' ');
+  const cmds={
+    help: ()=>termOut(`<span class="sys">Available: help, echo, date, cls, whoami, ls, dir, pwd, cd, hostname, ver, calc, neofetch, cowsay</span>`),
+    echo: ()=>termOut(args.join(' ')||''),
+    date: ()=>termOut(new Date().toString()),
+    cls: ()=>{const o=document.getElementById('terminal-output');if(o)o.innerHTML='';},
+    clear: ()=>{const o=document.getElementById('terminal-output');if(o)o.innerHTML='';},
+    whoami: ()=>termOut('AURAOS\\User'),
+    ls: ()=>termOut('<span style="color:#4ec9b0">Mode    LastWriteTime    Length  Name</span><br>d-r---  5/28/2025       Desktop<br>d-r---  5/28/2025       Documents<br>d-r---  5/28/2025       Downloads<br>-a----  5/28/2025  742  readme.txt<br>-a----  5/28/2025  1.2K notes.md'),
+    dir: ()=>termOut('<span style="color:#4ec9b0">Directory of C:\\Users\\User</span><br>05/28/2025  Desktop<br>05/28/2025  Documents<br>05/28/2025  Downloads<br>05/28/2025  readme.txt<br>05/28/2025  notes.md'),
+    pwd: ()=>termOut('C:\\Users\\User'),
+    cd: ()=>termOut(''),
+    hostname: ()=>termOut('DESKTOP-WIN11'),
+    ver: ()=>termOut('Microsoft Windows [Version 11.0.26100.4061]'),
+    calc: ()=>{ try{termOut(String(Function('return '+args.join(' '))()))}catch{termOut('<span class="err">Error: invalid expression</span>')}},
+    neofetch: ()=>termOut(`<pre style="color:#4ec9b0">         .:-+**+=-:.          <span style="color:#ccc">User</span><span style="color:#555">@</span><span style="color:#ccc">DESKTOP-WIN11</span>
+      .:*#@@@@@@@@@@#*:.       <span style="color:#555">─────────────────────</span>
+    .+#@@@@@@@@@@@@@@@@#=.     <span style="color:#9cdcfe">OS:</span>      Windows 11 Pro
+   -#@@@@@@@+: .-*@@@@@@#-     <span style="color:#9cdcfe">Build:</span>   26100.4061
+  :@@@@@@@@=     -@@@@@@@@:    <span style="color:#9cdcfe">Shell:</span>   PowerShell 7
+  *@@@@@@@@@=   =@@@@@@@@@*    <span style="color:#9cdcfe">CPU:</span>     Virtual × 8
+  =@@@@@@@@@@@@@@@@@@@@@@=     <span style="color:#9cdcfe">Memory:</span>  16.0 GiB
+  :@@@@@@@@+: .-#@@@@@@@@:     <span style="color:#9cdcfe">Uptime:</span>  ${Math.floor(Math.random()*12)}h ${Math.floor(Math.random()*59)}m
+   -#@@@@@@@@@@@@@@@@@@#-
+    .=*@@@@@@@@@@@@@@*=.
+       .:-+*#@@#*+=-.</pre>`),
+    cowsay: ()=>{const msg=args.join(' ')||'Moo!';const b='_'.repeat(msg.length+2);termOut(`<pre> ${b}\n( ${msg} )\n ${'-'.repeat(msg.length+2)}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||</pre>`);},
+  };
+  if(cmds[c]) cmds[c]();
+  else termOut(`<span class="err">'${c}' is not recognized as an internal or external command.</span>`);
+}
+
+// SETTINGS
+function renderSettings(body) {
+  body.style.cssText = 'display:flex;flex-direction:row;height:100%';
+  const sections=['System','Bluetooth & devices','Network & internet','Personalisation','Apps','Accounts','Windows Update','About'];
+  const icons = [`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 4a4 4 0 0 1-4 4A4 4 0 0 1 8 4a4 4 0 0 1 8 0z"/><path d="M3 20c0-4 3.6-7 8-7a9 9 0 0 1 2 .24"/><circle cx="19" cy="17" r="3"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`];
+  body.innerHTML = `
+    <div class="settings-sidebar">
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 10px 14px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-weight:600">U</div>
+        <div><div style="font-size:13px;font-weight:600">User</div><div style="font-size:11px;color:var(--text-dim)">Local Account</div></div>
+      </div>
+      ${sections.map((s,i)=>`<div class="sidebar-item ${i===0?'active':''}" onclick="settingsNav('${s}',this)">
+        ${icons[i]||''} ${s}
+      </div>`).join('')}
+    </div>
+    <div class="settings-main" id="settings-main"></div>`;
+  renderSettingsSection('System');
+}
+function settingsNav(name, el) {
+  document.querySelectorAll('.settings-sidebar .sidebar-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active'); renderSettingsSection(name);
+}
+function renderSettingsSection(name) {
+  const el=document.getElementById('settings-main'); if(!el) return;
+  const content = {
+    'System': `<div class="settings-header"><div class="settings-header-icon" style="background:var(--accent)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div><div style="font-size:18px;font-weight:400">System</div><div style="font-size:12px;color:var(--text-dim)">Display, sound, notifications, power</div></div></div>
+      <div class="settings-section"><div class="settings-section-title">Display</div>
+        <div class="settings-row">Brightness <input type="range" min="0" max="100" value="80" style="width:120px"></div>
+        <div class="settings-row">Night light <button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+        <div class="settings-row">Resolution <span style="color:var(--text-dim)">${window.innerWidth}×${window.innerHeight}</span></div>
+      </div>
+      <div class="settings-section"><div class="settings-section-title">Power</div>
+        <div class="settings-row">Sleep after <span style="color:var(--text-dim)">10 minutes</span></div>
+        <div class="settings-row">Power mode <span style="color:var(--accent)">Balanced</span></div>
+      </div>`,
+    'Personalisation': `<div class="settings-header"><div class="settings-header-icon" style="background:#7b2ff7"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div><div><div style="font-size:18px;font-weight:400">Personalisation</div></div></div>
+      <div class="settings-section"><div class="settings-section-title">Theme</div>
+        <div class="settings-row">Dark mode <button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="settings-row">Transparency effects <button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="settings-row">Animation effects <button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      </div>`,
+    'Windows Update': `<div class="settings-header"><div class="settings-header-icon" style="background:#0078d4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div><div><div style="font-size:18px;font-weight:400">Windows Update</div></div></div>
+      <div class="settings-row" style="background:rgba(0,128,0,0.07);border-color:rgba(0,128,0,0.2)">
+        <div style="display:flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22a000" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>You're up to date</span></div>
+        <span style="font-size:12px;color:var(--text-dim)">Last checked: Today</span>
+      </div>`,
+    'About': `<div class="settings-header"><div class="settings-header-icon" style="background:#737373"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><div style="font-size:18px;font-weight:400">About</div></div></div>
+      <div class="settings-section"><div class="settings-section-title">Device specifications</div>
+        <div class="settings-row"><span style="color:var(--text-dim)">Device name</span><span>DESKTOP-WIN11</span></div>
+        <div class="settings-row"><span style="color:var(--text-dim)">Processor</span><span>Virtual CPU × 8</span></div>
+        <div class="settings-row"><span style="color:var(--text-dim)">RAM</span><span>16.0 GB</span></div>
+      </div>
+      <div class="settings-section"><div class="settings-section-title">Windows specifications</div>
+        <div class="settings-row"><span style="color:var(--text-dim)">Edition</span><span>Windows 11 Pro</span></div>
+        <div class="settings-row"><span style="color:var(--text-dim)">Version</span><span>24H2</span></div>
+        <div class="settings-row"><span style="color:var(--text-dim)">Build</span><span>26100.4061</span></div>
+      </div>`,
+  };
+  el.innerHTML = content[name] || `<div style="padding:20px;color:var(--text-dim)">Settings for ${name} — coming soon.</div>`;
+}
+
+// BROWSER
+function renderBrowser(body) {
+  body.style.cssText = 'display:flex;flex-direction:column;height:100%';
+  body.innerHTML = `
+    <div class="browser-tabs">
+      <button class="browser-tab active">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        New tab
+      </button>
+      <button style="background:none;border:none;padding:4px 10px;cursor:pointer;color:var(--text-dim);font-size:18px">+</button>
+    </div>
+    <div class="browser-toolbar">
+      <button class="toolbar-btn" onclick="bBack()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="toolbar-btn" onclick="bForward()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <button class="toolbar-btn" onclick="bReload()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+      <div class="browser-url-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="b-url" value="https://example.com" onkeydown="if(event.key==='Enter')bLoad()">
+      </div>
+      <button class="toolbar-btn" onclick="bLoad()">Go</button>
+      <button class="toolbar-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;gap:4px;padding:5px 10px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.4);overflow-x:auto">
+      ${['example.com','google.com','github.com','wikipedia.org','bing.com'].map(u=>`<button class="toolbar-btn" style="white-space:nowrap;font-size:11.5px" onclick="document.getElementById('b-url').value='https://${u}';bLoad()">${u}</button>`).join('')}
+    </div>
+    <iframe id="b-frame" src="https://example.com" style="flex:1;border:none;background:#fff"></iframe>`;
+}
+function bLoad(){const u=document.getElementById('b-url')?.value;if(!u)return;const url=u.startsWith('http')?u:'https://'+u;try{document.getElementById('b-frame').src=url;}catch(e){}}
+function bBack(){try{document.getElementById('b-frame').contentWindow.history.back();}catch(e){}}
+function bForward(){try{document.getElementById('b-frame').contentWindow.history.forward();}catch(e){}}
+function bReload(){try{document.getElementById('b-frame').contentWindow.location.reload();}catch(e){}}
+
+// PHOTOS
+const PHOTOS=[
+  {src:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',label:'Mountains'},
+  {src:'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800',label:'Forest'},
+  {src:'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=800',label:'Ocean'},
+  {src:'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800',label:'Sunset'},
+  {src:'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=800',label:'City'},
+  {src:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800',label:'Desert'},
+];
+let currentPhoto=0;
+function renderPhotos(body){
+  body.style.cssText='display:flex;flex-direction:column;height:100%';
+  body.innerHTML=`
+    <div class="photo-toolbar">
+      <button class="toolbar-btn" onclick="photoNav(-1)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg> Previous</button>
+      <button class="toolbar-btn" onclick="photoNav(1)">Next <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <div style="flex:1"></div>
+      <span id="photo-label" style="font-size:12px;color:var(--text-dim)">Mountains</span>
+      <div style="flex:1"></div>
+      <button class="toolbar-btn" onclick="notify('Photos','Added to favourites','#dce9f9',\`${SVG.photos.replace(/`/g,"'")}\`)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+    </div>
+    <div class="photo-main"><img id="photo-main-img" src="${PHOTOS[0].src}" alt="photo"></div>
+    <div class="photo-filmstrip" id="photo-strip">
+      ${PHOTOS.map((p,i)=>`<img class="filmstrip-thumb ${i===0?'active':''}" src="${p.src}" onclick="setPhoto(${i})" alt="${p.label}">`).join('')}
+    </div>`;
+}
+function setPhoto(i){currentPhoto=i;const img=document.getElementById('photo-main-img');const lbl=document.getElementById('photo-label');if(img){img.style.opacity='0';setTimeout(()=>{img.src=PHOTOS[i].src;img.style.opacity='1';},140);img.style.transition='opacity .14s';}if(lbl)lbl.textContent=PHOTOS[i].label;document.querySelectorAll('.filmstrip-thumb').forEach((t,j)=>t.classList.toggle('active',j===i));}
+function photoNav(d){setPhoto((currentPhoto+d+PHOTOS.length)%PHOTOS.length);}
+
+// ── NOTIFICATIONS ──────────────────────────────
+function notify(title, msg, bgColor, iconSvg) {
+  const c=document.getElementById('notif-container');
+  const n=document.createElement('div');
+  n.className='notif';
+  n.innerHTML=`
+    <div class="notif-icon-wrap" style="background:${bgColor||'#dce9f9'}">
+      ${iconSvg?(iconSvg).replace(/width="24" height="24"/g,'width="18" height="18"'):''}
+    </div>
+    <div class="notif-body"><div class="notif-title">${title}</div><div class="notif-msg">${msg}</div></div>
+    <button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--text-hint);font-size:16px;align-self:flex-start">×</button>`;
+  c.appendChild(n);
+  setTimeout(()=>{n.style.opacity='0';n.style.transform='translateX(24px)';setTimeout(()=>n.remove(),320);},4000);
+}
+
+// ── CONTEXT MENU ───────────────────────────────
+const ctxEl=document.getElementById('ctx-menu');
+function mkCtx(items){return items.map(item=>item==='---'?'<div class="ctx-sep"></div>':`<div class="ctx-item" onclick="${item.fn};closeCtx()">${item.icon||''} ${item.label}</div>`).join('');}
+
+desktopEl.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  ctxEl.innerHTML=mkCtx([
+    {label:'View',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,fn:""},
+    {label:'Sort by',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>`,fn:""},
+    {label:'Refresh',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,fn:"notify('Desktop','Refreshed','#e8e8e8','')"},
+    '---',
+    {label:'New',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>`,fn:"openApp('notepad')"},
+    '---',
+    {label:'Display settings',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>`,fn:"openApp('settings')"},
+    {label:'Personalise',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/></svg>`,fn:"openApp('settings')"},
+    {label:'Open Terminal',icon:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><polyline points="6 8 10 12 6 16"/></svg>`,fn:"openApp('terminal')"},
+  ]);
+  ctxEl.style.left=Math.min(e.clientX,window.innerWidth-210)+'px';
+  ctxEl.style.top=Math.min(e.clientY,window.innerHeight-260)+'px';
+  ctxEl.classList.add('visible');
+});
+document.addEventListener('click',closeCtx);
+function closeCtx(){ctxEl.classList.remove('visible');}
+
+// ── TASKBAR CLOCK ──────────────────────────────
+function tickTbClock(){
+  const now=new Date();
+  document.getElementById('tb-time').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('tb-date').textContent=now.toLocaleDateString([],{month:'numeric',day:'numeric',year:'numeric'});
+  setTimeout(tickTbClock,10000);
+}
+tickTbClock();
+
+// ── OUTSIDE CLICKS ─────────────────────────────
+document.addEventListener('mousedown',e=>{
+  const sm=document.getElementById('start-menu'),sb=document.getElementById('start-btn');
+  if(!sm.contains(e.target)&&!sb.contains(e.target)) closeStartMenu();
+});
+
+// ── SHUTDOWN ───────────────────────────────────
+function shutdownWin(){
+  notify('Power','Shutting down…','#e8e8e8','');
+  setTimeout(()=>{
+    document.body.innerHTML=`<div style="background:#000;color:#fff;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;gap:20px">
+      <svg width="48" height="48" viewBox="0 0 22 22" fill="none"><rect x="1" y="1" width="9" height="9" rx="1.5" fill="#0067c0"/><rect x="12" y="1" width="9" height="9" rx="1.5" fill="#0067c0" opacity=".82"/><rect x="1" y="12" width="9" height="9" rx="1.5" fill="#0067c0" opacity=".82"/><rect x="12" y="12" width="9" height="9" rx="1.5" fill="#0067c0" opacity=".65"/></svg>
+      <div style="width:36px;height:36px;border:3px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite"></div>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+    </div>`;
+    setTimeout(()=>{document.body.innerHTML=`<div style="background:#000;color:#fff;height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;font-size:14px;letter-spacing:2px">Goodbye.</div>`;},2000);
+  },1400);
+}
+
+// ── BOOT NOTIFICATIONS ─────────────────────────
+setTimeout(()=>notify('Windows 11','Welcome. Double-click icons to open apps.','#dce9f9',SVG.browser),700);
+setTimeout(()=>notify('Tip','Right-click the desktop for options','#e8e8e8',SVG.settings),3500);
+</script>
+</body>
+</html>
